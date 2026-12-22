@@ -30,18 +30,22 @@ jobs:
           sudo apt-get install -y xvfb x11-utils fonts-noto-cjk
 
       - name: 🐍 安装 Python 依赖
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           pip install --upgrade pip
           pip install 'camoufox[geoip]==0.5.6' 'playwright==1.62.0' playwright-captcha==0.1.1 \
                       opencv-python-headless numpy
           sudo $(which playwright) install-deps firefox || true
-          python -m camoufox fetch
-
-      - name: 💾 缓存 Camoufox 内核
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/camoufox
-          key: camoufox-0.5.6-playwright-1.62
+          for i in 1 2 3; do
+            python -m camoufox fetch || true
+            if python -c "from camoufox.pkgman import installed_verstr; print('Camoufox browser:', installed_verstr())"; then
+              break
+            fi
+            echo "⚠️ camoufox fetch 第 $i 次失败，重试..."
+            sleep 10
+          done
+          python -c "from camoufox.pkgman import installed_verstr; print('Camoufox browser:', installed_verstr())"
 
       - name: 🛡️ 启动 GOST 代理转发
         if: ${{ env.GOST_PROXY != '' }}
