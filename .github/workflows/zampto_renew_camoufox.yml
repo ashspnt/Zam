@@ -32,7 +32,7 @@ jobs:
       - name: 🐍 安装 Python 依赖
         run: |
           pip install --upgrade pip
-          pip install 'camoufox[geoip]==0.5.4' 'playwright==1.62.0' playwright-captcha==0.1.1 \
+          pip install 'camoufox[geoip]==0.5.6' 'playwright==1.62.0' playwright-captcha==0.1.1 \
                       opencv-python-headless numpy
           sudo $(which playwright) install-deps firefox || true
           python -m camoufox fetch
@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/camoufox
-          key: camoufox-0.5.4-playwright-1.62
+          key: camoufox-0.5.6-playwright-1.62
 
       - name: 🛡️ 启动 GOST 代理转发
         if: ${{ env.GOST_PROXY != '' }}
